@@ -130,7 +130,7 @@ Deve aparecer `Servidor rodando na porta 3000`. Para conferir: `GET http://local
 
 As categorias e os botões padrão (o conteúdo do sistema) **não fazem parte das migrations**: são carregados por scripts SQL, depois que as tabelas existem. Sugestão: guardar os scripts em `prisma/seed/` (`categorias.sql` e `botoes.sql`) e rodá-los no SQL Editor do Supabase, **primeiro as categorias e depois os botões**, porque os botões dependem delas.
 
-Os scripts usam `ON CONFLICT (id) DO NOTHING`, então podem ser rodados mais de uma vez sem duplicar nada. Para conferir, `SELECT count(*) FROM tb_categorias WHERE padrao = true;` deve dar **29** (9 originais + 20 em `prisma/seed/categorias-novas.sql`) e `SELECT count(*) FROM tb_botoes WHERE padrao = true;` deve dar **59**.
+Os scripts usam `ON CONFLICT (id) DO NOTHING`, então podem ser rodados mais de uma vez sem duplicar nada. Para conferir, `SELECT count(*) FROM tb_categorias WHERE padrao = true;` deve dar **9** e `SELECT count(*) FROM tb_botoes WHERE padrao = true;` deve dar **59**.
 
 As colunas de imagem e áudio guardam apenas os **links** dos arquivos (hospedados no Storage do Supabase).
 

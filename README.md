@@ -174,6 +174,17 @@ Todo erro volta no mesmo formato:
 
 Erros de validação trazem também `details` (lista de campos inválidos). Os códigos possíveis estão em [`src/errors/README.md`](./src/errors/README.md).
 
+## Testes e CI
+
+- **Testes unitários** (`npm test`, Vitest + Supertest): sobem a aplicação Express em memória e cobrem validação, erros e autenticação sem precisar de banco.
+- **Coleção Postman** (`postman/`): fluxo real de cadastro → login → acesso autenticado → remoção de conta, rodando contra um servidor de verdade. Dá pra abrir direto no Postman ou rodar pelo terminal com o [Newman](https://github.com/postmanlabs/newman):
+
+  ```bash
+  npx newman run postman/Papagaiando.postman_collection.json -e postman/Papagaiando.postman_environment.json
+  ```
+
+No GitHub, o workflow `.github/workflows/ci.yml` roda os dois a cada push/PR na `main`: primeiro os testes unitários, depois sobe um Postgres temporário, aplica as migrations e roda a coleção do Postman contra o servidor real. Resultado fica na aba **Actions** do repositório.
+
 ## Regras de negócio principais
 
 - Email único por conta. Senha com no mínimo 8 caracteres.
@@ -197,4 +208,3 @@ Os detalhes de cada regra estão em [`src/services/README.md`](./src/services/RE
 - Envio do token de recuperação de senha por **email** (hoje o token não chega ao usuário em produção).
 - `Dockerfile` e deploy.
 - Limite de tentativas (rate limit) nas rotas de login e recuperação de senha.
-- Testes automatizados.

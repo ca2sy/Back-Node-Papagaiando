@@ -1,4 +1,4 @@
-# Papagaiando — Backend
+# Papagaiando - Backend
 
 API do **Papagaiando**, um aplicativo de comunicação alternativa e aumentativa (CAA). Pessoas que têm dificuldade de fala usam **botões com imagem e áudio** para se comunicar, organizados em categorias (Comidas, Emoções, Pessoas, Cores etc.).
 

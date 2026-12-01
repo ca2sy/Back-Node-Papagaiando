@@ -114,7 +114,7 @@ Deve aparecer `Servidor rodando na porta 3000`. Para conferir: `GET http://local
 | `JWT_SECRET` | Sim | Chave que assina os tokens de login. Use um valor longo, aleatório e **exclusivo** deste ambiente |
 | `JWT_EXPIRATION` | Não | Validade do token em **segundos**. Padrão: `36000` (10 horas) |
 | `PORT` | Não | Porta do servidor. Padrão: `3000` |
-| `CORS_ORIGINS` | Não | Origens permitidas, separadas por vírgula (ex.: `http://localhost:5173,https://meusite.com`). Vazio = libera todas |
+| `CORS_ORIGINS` | Não | Origens permitidas, separadas por vírgula (ex.: `http://localhost:5173,https://meusite.com`). Vazio = usa o padrão (`https://front-papagaiando.vercel.app` + `http://localhost:5173`) |
 | `EXPOSE_RESET_TOKEN` | Não | Se `true`, a resposta de "esqueci a senha" inclui o token. **Use só em desenvolvimento** |
 
 ## Scripts

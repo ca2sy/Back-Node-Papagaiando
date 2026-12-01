@@ -8,13 +8,19 @@ import routes from "./routes";
 
 const app = express();
 
-// CORS_ORIGINS=http://localhost:5173,https://meusite.com (vazio = libera todos)
-const origens = (process.env.CORS_ORIGINS ?? "")
+// Por padrão só aceita o front do Papagaiando (produção + dev local).
+// CORS_ORIGINS=http://localhost:5173,https://meusite.com substitui a lista padrão, se definida.
+const ORIGENS_PADRAO = [
+  "https://front-papagaiando.vercel.app",
+  "http://localhost:5173",
+];
+
+const origensEnv = (process.env.CORS_ORIGINS ?? "")
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);
 
-app.use(cors(origens.length > 0 ? { origin: origens } : {}));
+app.use(cors({ origin: origensEnv.length > 0 ? origensEnv : ORIGENS_PADRAO }));
 app.use(express.json());
 
 // Usado por plataformas de deploy para saber se o servidor está no ar

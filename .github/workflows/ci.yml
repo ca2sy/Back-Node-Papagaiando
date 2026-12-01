@@ -1,0 +1,106 @@
+name: CI - Backend
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: Testes unitários (Jest)
+    runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: test-secret
+      JWT_EXPIRATION: "3600"
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/papagaiando_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar Prisma Client
+        run: npx prisma generate
+
+      - name: Checar build (TypeScript)
+        run: npm run build
+
+      - name: Rodar testes unitários
+        run: npm test
+
+  api-tests:
+    name: Testes de API (Postman/Newman)
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: papagaiando_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/papagaiando_test
+      JWT_SECRET: test-secret
+      JWT_EXPIRATION: "3600"
+      PORT: 3000
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar Prisma Client
+        run: npx prisma generate
+
+      - name: Aplicar migrations no banco de teste
+        run: npx prisma migrate deploy
+
+      - name: Build
+        run: npm run build
+
+      - name: Subir servidor em background
+        run: nohup npm start > server.log 2>&1 &
+
+      - name: Esperar o servidor responder
+        run: npx --yes wait-on http://localhost:3000/health --timeout 30000
+
+      - name: Rodar coleção do Postman (Newman)
+        run: >-
+          npx --yes newman run postman/Papagaiando.postman_collection.json
+          -e postman/Papagaiando.postman_environment.json
+          --reporters cli,junit
+          --reporter-junit-export newman-report.xml
+
+      - name: Publicar relatório do Newman
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-report
+          path: newman-report.xml
+
+      - name: Mostrar logs do servidor (em caso de falha)
+        if: failure()
+        run: cat server.log

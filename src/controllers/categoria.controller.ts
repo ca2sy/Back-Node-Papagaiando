@@ -102,6 +102,41 @@ export async function restaurarCategoria(
   res.json(categoria);
 }
 
+export async function listarCategoriasOcultas(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const categorias = await categoriaService.listarCategoriasOcultasDoPerfil(
+    getUuidParam(req, "perfilId"),
+    getUsuarioLogadoId(req),
+  );
+  res.json(categorias);
+}
+
+export async function ocultarCategoria(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  await categoriaService.ocultarCategoriaPadrao(
+    getUuidParam(req, "id"),
+    getPerfilIdQuery(req),
+    getUsuarioLogadoId(req),
+  );
+  res.status(204).send();
+}
+
+export async function exibirCategoria(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  await categoriaService.exibirCategoriaPadrao(
+    getUuidParam(req, "id"),
+    getPerfilIdQuery(req),
+    getUsuarioLogadoId(req),
+  );
+  res.status(204).send();
+}
+
 export async function deletarCategoria(
   req: Request,
   res: Response,

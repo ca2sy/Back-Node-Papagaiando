@@ -16,9 +16,15 @@ router.get(
   "/categoria/:categoriaId/personalizados",
   botaoController.listarBotoesPersonalizados,
 );
+router.get(
+  "/categoria/:categoriaId/ocultos",
+  botaoController.listarBotoesOcultos,
+);
 router.get("/:id", botaoController.buscarPorId);
 router.put("/:id", botaoController.atualizarBotao);
 router.post("/:id/restaurar", botaoController.restaurarBotao);
+router.post("/:id/ocultar", botaoController.ocultarBotao);
+router.post("/:id/exibir", botaoController.exibirBotao);
 router.delete("/:id", botaoController.deletarBotao);
 
 export default router;

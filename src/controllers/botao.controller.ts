@@ -93,6 +93,36 @@ export async function restaurarBotao(
   res.json(botao);
 }
 
+export async function listarBotoesOcultos(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const botoes = await botaoService.listarBotoesOcultosDaCategoria(
+    getUuidParam(req, "categoriaId"),
+    getPerfilIdQuery(req),
+    getUsuarioLogadoId(req),
+  );
+  res.json(botoes);
+}
+
+export async function ocultarBotao(req: Request, res: Response): Promise<void> {
+  await botaoService.ocultarBotaoPadrao(
+    getUuidParam(req, "id"),
+    getPerfilIdQuery(req),
+    getUsuarioLogadoId(req),
+  );
+  res.status(204).send();
+}
+
+export async function exibirBotao(req: Request, res: Response): Promise<void> {
+  await botaoService.exibirBotaoPadrao(
+    getUuidParam(req, "id"),
+    getPerfilIdQuery(req),
+    getUsuarioLogadoId(req),
+  );
+  res.status(204).send();
+}
+
 export async function deletarBotao(
   req: Request,
   res: Response,

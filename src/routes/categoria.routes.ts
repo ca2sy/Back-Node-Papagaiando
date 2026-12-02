@@ -14,12 +14,18 @@ router.get(
   categoriaController.buscarPorNomePerfil,
 );
 router.get(
+  "/perfil/:perfilId/ocultas",
+  categoriaController.listarCategoriasOcultas,
+);
+router.get(
   "/:categoriaId/botoes-padrao",
   categoriaController.getBotoesPadraoDaCategoria,
 );
 router.get("/:id", categoriaController.buscarPorId);
 router.put("/:id", categoriaController.atualizarCategoria);
 router.post("/:id/restaurar", categoriaController.restaurarCategoria);
+router.post("/:id/ocultar", categoriaController.ocultarCategoria);
+router.post("/:id/exibir", categoriaController.exibirCategoria);
 router.delete("/:id", categoriaController.deletarCategoria);
 
 export default router;

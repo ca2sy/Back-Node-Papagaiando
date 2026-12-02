@@ -25,6 +25,7 @@ interface CategoriaBase {
 interface PersonalizacaoCategoria {
   nome: string | null;
   urlImagem: string | null;
+  oculto: boolean;
 }
 
 function mesclar<T extends CategoriaBase>(
@@ -36,6 +37,7 @@ function mesclar<T extends CategoriaBase>(
     nome: personalizacao?.nome ?? categoria.nome,
     urlImagem: personalizacao?.urlImagem ?? categoria.urlImagem,
     personalizado: personalizacao !== undefined,
+    oculto: personalizacao?.oculto ?? false,
   };
 }
 
@@ -115,8 +117,28 @@ export async function listarCategoriasPerfilComPadrao(
 
   return [
     ...doPerfil.map((c) => mesclar(c, undefined)),
-    ...padrao.map((c) => mesclar(c, personalizacoes.get(c.id))),
+    ...padrao
+      .map((c) => mesclar(c, personalizacoes.get(c.id)))
+      .filter((c) => !c.oculto),
   ];
+}
+
+export async function listarCategoriasOcultasDoPerfil(
+  perfilId: string,
+  usuarioId: string,
+) {
+  await validarPropriedadePerfil(perfilId, usuarioId);
+
+  const personalizacoesOcultas = await prisma.personalizacaoCategoria.findMany(
+    {
+      where: { perfilId, oculto: true },
+      include: { categoria: true },
+    },
+  );
+
+  return personalizacoesOcultas
+    .map((p) => mesclar(p.categoria, p))
+    .sort((a, b) => a.nome.localeCompare(b.nome));
 }
 
 export async function buscarPorId(
@@ -189,6 +211,54 @@ export async function restaurarCategoriaPadrao(
   });
 
   return categoriaMesclada(categoriaId, perfilId);
+}
+
+export async function ocultarCategoriaPadrao(
+  categoriaId: string,
+  perfilId: string,
+  usuarioId: string,
+): Promise<void> {
+  await validarPropriedadePerfil(perfilId, usuarioId);
+
+  const categoria = await buscarCategoriaPorIdOuFalhar(categoriaId);
+  if (!categoria.padrao) {
+    throw new BusinessError("Esta não é uma categoria padrão");
+  }
+
+  await prisma.personalizacaoCategoria.upsert({
+    where: { categoriaId_perfilId: { categoriaId, perfilId } },
+    update: { oculto: true },
+    create: { categoriaId, perfilId, oculto: true },
+  });
+}
+
+export async function exibirCategoriaPadrao(
+  categoriaId: string,
+  perfilId: string,
+  usuarioId: string,
+): Promise<void> {
+  await validarPropriedadePerfil(perfilId, usuarioId);
+
+  const categoria = await buscarCategoriaPorIdOuFalhar(categoriaId);
+  if (!categoria.padrao) {
+    throw new BusinessError("Esta não é uma categoria padrão");
+  }
+
+  const personalizacao = await prisma.personalizacaoCategoria.findUnique({
+    where: { categoriaId_perfilId: { categoriaId, perfilId } },
+  });
+  if (!personalizacao) return;
+
+  if (personalizacao.nome === null && personalizacao.urlImagem === null) {
+    await prisma.personalizacaoCategoria.delete({
+      where: { categoriaId_perfilId: { categoriaId, perfilId } },
+    });
+  } else {
+    await prisma.personalizacaoCategoria.update({
+      where: { categoriaId_perfilId: { categoriaId, perfilId } },
+      data: { oculto: false },
+    });
+  }
 }
 
 export async function deletarCategoria(

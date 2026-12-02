@@ -73,6 +73,7 @@ model PersonalizacaoCategoria {
   id        String  @id @default(uuid()) @db.Uuid
   nome      String?
   urlImagem String? @map("url_imagem")
+  oculto    Boolean @default(false)
 
   categoriaId String    @map("categoria_id") @db.Uuid
   categoria   Categoria @relation(fields: [categoriaId], references: [id])
@@ -89,6 +90,7 @@ model PersonalizacaoBotao {
   nome      String?
   urlImagem String? @map("url_imagem")
   urlAudio  String? @map("url_audio")
+  oculto    Boolean @default(false)
 
   botaoId String @map("botao_id") @db.Uuid
   botao   Botao  @relation(fields: [botaoId], references: [id])

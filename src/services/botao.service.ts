@@ -39,6 +39,7 @@ interface PersonalizacaoBotao {
   nome: string | null;
   urlImagem: string | null;
   urlAudio: string | null;
+  oculto: boolean;
 }
 
 function mesclar<T extends BotaoBase>(
@@ -51,6 +52,7 @@ function mesclar<T extends BotaoBase>(
     urlImagem: personalizacao?.urlImagem ?? botao.urlImagem,
     urlAudio: personalizacao?.urlAudio ?? botao.urlAudio,
     personalizado: personalizacao !== undefined,
+    oculto: personalizacao?.oculto ?? false,
   };
 }
 
@@ -127,7 +129,29 @@ export async function listarPorCategoria(
     botoes.filter((b) => b.padrao).map((b) => b.id),
   );
 
-  return botoes.map((b) => mesclar(b, personalizacoes.get(b.id)));
+  return botoes
+    .map((b) => mesclar(b, personalizacoes.get(b.id)))
+    .filter((b) => !b.oculto);
+}
+
+export async function listarBotoesOcultosDaCategoria(
+  categoriaId: string,
+  perfilId: string,
+  usuarioId: string,
+) {
+  await validarPropriedadePerfil(perfilId, usuarioId);
+
+  const categoria = await buscarCategoriaPorIdOuFalhar(categoriaId);
+  validarAcessoCategoria(categoria, perfilId);
+
+  const personalizacoesOcultas = await prisma.personalizacaoBotao.findMany({
+    where: { perfilId, oculto: true, botao: { categoriaId } },
+    include: { botao: true },
+  });
+
+  return personalizacoesOcultas
+    .map((p) => mesclar(p.botao, p))
+    .sort((a, b) => a.nome.localeCompare(b.nome));
 }
 
 
@@ -214,6 +238,59 @@ export async function restaurarBotaoPadrao(
   });
 
   return botaoMesclado(botaoId, perfilId);
+}
+
+export async function ocultarBotaoPadrao(
+  botaoId: string,
+  perfilId: string,
+  usuarioId: string,
+): Promise<void> {
+  await validarPropriedadePerfil(perfilId, usuarioId);
+
+  const botao = await buscarBotaoPorIdOuFalhar(botaoId);
+  if (!botao.padrao) {
+    throw new BusinessError("Este não é um botão padrão");
+  }
+
+  await prisma.personalizacaoBotao.upsert({
+    where: { botaoId_perfilId: { botaoId, perfilId } },
+    update: { oculto: true },
+    create: { botaoId, perfilId, oculto: true },
+  });
+}
+
+export async function exibirBotaoPadrao(
+  botaoId: string,
+  perfilId: string,
+  usuarioId: string,
+): Promise<void> {
+  await validarPropriedadePerfil(perfilId, usuarioId);
+
+  const botao = await buscarBotaoPorIdOuFalhar(botaoId);
+  if (!botao.padrao) {
+    throw new BusinessError("Este não é um botão padrão");
+  }
+
+  const personalizacao = await prisma.personalizacaoBotao.findUnique({
+    where: { botaoId_perfilId: { botaoId, perfilId } },
+  });
+  if (!personalizacao) return;
+
+  const semOutraPersonalizacao =
+    personalizacao.nome === null &&
+    personalizacao.urlImagem === null &&
+    personalizacao.urlAudio === null;
+
+  if (semOutraPersonalizacao) {
+    await prisma.personalizacaoBotao.delete({
+      where: { botaoId_perfilId: { botaoId, perfilId } },
+    });
+  } else {
+    await prisma.personalizacaoBotao.update({
+      where: { botaoId_perfilId: { botaoId, perfilId } },
+      data: { oculto: false },
+    });
+  }
 }
 
 export async function deletarBotao(

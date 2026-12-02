@@ -69,11 +69,9 @@ export async function esqueciSenha(req: Request, res: Response): Promise<void> {
   }
 
   if (token) {
-    try {
-      await enviarEmailRecuperacaoSenha(email, token);
-    } catch (err) {
+    enviarEmailRecuperacaoSenha(email, token).catch((err) => {
       console.error("Erro ao enviar email de recuperação:", err);
-    }
+    });
   }
 
   const exporToken = process.env.EXPOSE_RESET_TOKEN === "true";

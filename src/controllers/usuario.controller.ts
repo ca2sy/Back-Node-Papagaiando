@@ -1,11 +1,16 @@
 import type { Request, Response } from "express";
-import { esqueciSenhaSchema, passwordResetSchema } from "../dtos/auth.dto";
+import {
+  esqueciSenhaSchema,
+  passwordResetSchema,
+  tokenQuerySchema,
+} from "../dtos/auth.dto";
 import {
   usuarioCreateSchema,
   usuarioUpdateSchema,
 } from "../dtos/usuario.dto";
 import { ResourceNotFoundError } from "../errors";
 import * as usuarioService from "../services/usuario.service";
+import { enviarEmailRecuperacaoSenha } from "../services/email.service";
 import { generateToken } from "../utils/jwt";
 import { getUsuarioLogadoId } from "../utils/request";
 
@@ -63,12 +68,29 @@ export async function esqueciSenha(req: Request, res: Response): Promise<void> {
     if (!(err instanceof ResourceNotFoundError)) throw err;
   }
 
+  if (token) {
+    try {
+      await enviarEmailRecuperacaoSenha(email, token);
+    } catch (err) {
+      console.error("Erro ao enviar email de recuperação:", err);
+    }
+  }
+
   const exporToken = process.env.EXPOSE_RESET_TOKEN === "true";
 
   res.json({
     message: MENSAGEM_ESQUECI_SENHA,
     ...(exporToken && token ? { token } : {}),
   });
+}
+
+export async function validarTokenRecuperacao(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const { token } = tokenQuerySchema.parse(req.query);
+  const valido = await usuarioService.validarTokenRecuperacao(token);
+  res.json({ valido });
 }
 
 export async function redefinirSenha(

@@ -14,6 +14,10 @@ export const passwordResetSchema = z.object({
   novaSenha: z.string().min(8, "Senha deve ter no mínimo 8 caracteres"),
 });
 
+export const tokenQuerySchema = z.object({
+  token: z.string().min(1, "Token é obrigatório"),
+});
+
 export const passwordVerifySchema = z.object({
   senha: z.string().min(1, "Senha é obrigatória"),
 });

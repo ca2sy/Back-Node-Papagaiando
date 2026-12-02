@@ -116,6 +116,9 @@ Deve aparecer `Servidor rodando na porta 3000`. Para conferir: `GET http://local
 | `PORT` | Não | Porta do servidor. Padrão: `3000` |
 | `CORS_ORIGINS` | Não | Origens permitidas, separadas por vírgula (ex.: `http://localhost:5173,https://meusite.com`). Vazio = usa o padrão (`https://front-papagaiando.vercel.app` + `http://localhost:5173`) |
 | `EXPOSE_RESET_TOKEN` | Não | Se `true`, a resposta de "esqueci a senha" inclui o token. **Use só em desenvolvimento** |
+| `FRONTEND_URL` | Não | Base da URL usada no link de redefinição de senha enviado por email. Padrão: `http://localhost:5173` |
+| `SMTP_USER` | Para enviar email | Email do Gmail usado para enviar a recuperação de senha |
+| `SMTP_PASS` | Para enviar email | [Senha de app](https://myaccount.google.com/apppasswords) desse Gmail (exige verificação em duas etapas ativada na conta) |
 
 ## Scripts
 
@@ -205,6 +208,5 @@ Os detalhes de cada regra estão em [`src/services/README.md`](./src/services/RE
 
 ## Pendências
 
-- Envio do token de recuperação de senha por **email** (hoje o token não chega ao usuário em produção).
 - `Dockerfile` e deploy.
 - Limite de tentativas (rate limit) nas rotas de login e recuperação de senha.

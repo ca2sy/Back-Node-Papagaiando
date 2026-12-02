@@ -5,8 +5,12 @@ import { requireAuth } from "../middleware/jwtAuth.middleware";
 const router = Router();
 
 router.post("/", usuarioController.criarUsuario); 
-router.post("/esqueci-senha", usuarioController.esqueciSenha); 
-router.post("/redefinir-senha", usuarioController.redefinirSenha); 
+router.post("/esqueci-senha", usuarioController.esqueciSenha);
+router.get(
+  "/validar-token-recuperacao",
+  usuarioController.validarTokenRecuperacao,
+);
+router.post("/redefinir-senha", usuarioController.redefinirSenha);
 
 router.get("/me", requireAuth, usuarioController.buscarMeuPerfil);
 router.put("/me", requireAuth, usuarioController.atualizarMeuPerfil);

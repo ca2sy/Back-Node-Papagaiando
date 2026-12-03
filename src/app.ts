@@ -8,6 +8,9 @@ import routes from "./routes";
 
 const app = express();
 
+// Necessário para o rate limit identificar o IP real do cliente atrás do proxy do Render.
+app.set("trust proxy", 1);
+
 // Por padrão só aceita o front do Papagaiando (produção + dev local).
 // CORS_ORIGINS=http://localhost:5173,https://meusite.com substitui a lista padrão, se definida.
 const ORIGENS_PADRAO = [

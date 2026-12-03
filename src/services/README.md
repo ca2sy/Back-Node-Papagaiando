@@ -58,7 +58,7 @@ Todas lançam erro quando algo não bate. Quem as usa só precisa chamá-las e s
 |---|---|
 | `registrarUsuario(dados)` | Cria a conta. Valida email ainda não usado, nome não vazio e senha com no mínimo 8 caracteres. Guarda a senha com hash (bcrypt, 10 rodadas). Dois cadastros simultâneos com o mesmo email também dão erro de email duplicado |
 | `autenticarUsuario(email, senha)` | Confere as credenciais. Email inexistente e senha errada dão **a mesma mensagem** (`401`), e o tempo de resposta é parecido nos dois casos |
-| `atualizarUsuario(id, dados)` | Atualiza só os campos enviados. Email novo precisa estar disponível; senha nova é validada e recebe novo hash |
+| `atualizarUsuario(id, dados)` | Atualiza só os campos enviados, incluindo `senhaResponsavelObrigatoria`. Email novo precisa estar disponível; senha nova é validada e recebe novo hash |
 | `buscarPorId(id)` | Devolve o usuário (`404` se não existir) |
 | `listarUsuarios()` | Lista todos os usuários. **Não está exposta por nenhuma rota** |
 | `deletarUsuario(id)` | Remove a conta. `400` se ainda houver perfis |
@@ -67,7 +67,7 @@ Todas lançam erro quando algo não bate. Quem as usa só precisa chamá-las e s
 | `redefinirSenha(token, novaSenha)` | `400` se o token não existir ou tiver expirado. Valida a senha, grava o novo hash e **apaga o token** (uso único) |
 | `verificarSenha(id, senha)` | Diz se a senha informada é a do usuário (`true`/`false`) |
 
-**Nenhuma função devolve a senha nem os dados do token de recuperação.** Para fora do service saem apenas `id`, `nome` e `email`.
+**Nenhuma função devolve a senha nem os dados do token de recuperação.** As respostas públicas de usuário incluem `id`, `nome`, `email` e `senhaResponsavelObrigatoria`.
 
 ## `perfil.service.ts`
 

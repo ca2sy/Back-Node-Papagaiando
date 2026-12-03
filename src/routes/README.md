@@ -28,7 +28,7 @@ A rota `GET /health` não está aqui: é definida em `app.ts`.
 
 | Método | URL | Login | Entrada | Resposta |
 |---|---|---|---|---|
-| POST | `/auth/login` | não | corpo: `{ email, senha }` | `200` `{ token, email, userId, nome }` |
+| POST | `/auth/login` | não | corpo: `{ email, senha }` | `200` `{ token, email, userId, nome, senhaResponsavelObrigatoria }` |
 | POST | `/auth/verificar-senha` | sim | corpo: `{ senha }` | `200` `{ valido: true }` ou `401` `{ valido: false, message }` |
 | POST | `/auth/esqueci-senha` | não | igual a `/usuarios/esqueci-senha` | igual |
 | POST | `/auth/redefinir-senha` | não | igual a `/usuarios/redefinir-senha` | igual |
@@ -37,11 +37,11 @@ A rota `GET /health` não está aqui: é definida em `app.ts`.
 
 | Método | URL | Login | Entrada | Resposta |
 |---|---|---|---|---|
-| POST | `/usuarios` | não | corpo: `{ nome, email, senha }` | `201` `{ usuario: { id, nome, email }, token }` |
+| POST | `/usuarios` | não | corpo: `{ nome, email, senha }` | `201` `{ usuario: { id, nome, email, senhaResponsavelObrigatoria }, token }` |
 | POST | `/usuarios/esqueci-senha` | não | `?email=` ou corpo `{ email }` | `200` `{ message }` (+ `token` só com `EXPOSE_RESET_TOKEN=true`) |
 | POST | `/usuarios/redefinir-senha` | não | corpo: `{ token, novaSenha }` | `200` `{ message }` |
-| GET | `/usuarios/me` | sim | | `200` `{ id, nome, email }` |
-| PUT | `/usuarios/me` | sim | corpo: `{ nome?, email?, senha? }` | `200` `{ id, nome, email }` |
+| GET | `/usuarios/me` | sim | | `200` `{ id, nome, email, senhaResponsavelObrigatoria }` |
+| PUT | `/usuarios/me` | sim | corpo: `{ nome?, email?, senha?, senhaResponsavelObrigatoria? }` | `200` `{ id, nome, email, senhaResponsavelObrigatoria }` |
 | DELETE | `/usuarios/me` | sim | | `204` |
 
 ## Perfis (`/perfis`), todas com login

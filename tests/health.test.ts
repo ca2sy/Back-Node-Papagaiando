@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../src/app";
+import { usuarioUpdateSchema } from "../src/dtos/usuario.dto";
+
+describe("usuarioUpdateSchema", () => {
+  it("aceita a preferência de senha como booleano opcional", () => {
+    expect(usuarioUpdateSchema.parse({ senhaResponsavelObrigatoria: false }))
+      .toEqual({ senhaResponsavelObrigatoria: false });
+    expect(usuarioUpdateSchema.parse({})).toEqual({});
+  });
+
+  it("rejeita valores não booleanos para a preferência", () => {
+    expect(() =>
+      usuarioUpdateSchema.parse({ senhaResponsavelObrigatoria: "false" }),
+    ).toThrow();
+  });
+});
 
 describe("GET /health", () => {
   it("retorna status ok", async () => {

@@ -20,7 +20,12 @@ const TOKEN_EXPIRATION_MS = 60 * 60 * 1000; // 1 hora
 const DUMMY_HASH = bcrypt.hashSync("senha-falsa", SALT_ROUNDS);
 
 
-const camposPublicos = { id: true, nome: true, email: true } as const;
+const camposPublicos = {
+  id: true,
+  nome: true,
+  email: true,
+  senhaResponsavelObrigatoria: true,
+} as const;
 
 function isUniqueViolation(err: unknown): boolean {
   return (
@@ -88,13 +93,23 @@ export async function autenticarUsuario(email: string, senha: string) {
     throw AuthenticationError.invalidCredentials();
   }
 
-  return { id: usuario.id, nome: usuario.nome, email: usuario.email };
+  return {
+    id: usuario.id,
+    nome: usuario.nome,
+    email: usuario.email,
+    senhaResponsavelObrigatoria: usuario.senhaResponsavelObrigatoria,
+  };
 }
 
 export async function atualizarUsuario(id: string, dados: UsuarioUpdateInput) {
   const usuario = await buscarPorIdOuFalhar(id);
 
-  const data: { email?: string; nome?: string; senha?: string } = {};
+  const data: {
+    email?: string;
+    nome?: string;
+    senha?: string;
+    senhaResponsavelObrigatoria?: boolean;
+  } = {};
 
   if (dados.email !== undefined && dados.email !== usuario.email) {
     await validarEmailDisponivel(dados.email);
@@ -109,6 +124,10 @@ export async function atualizarUsuario(id: string, dados: UsuarioUpdateInput) {
   if (dados.senha !== undefined) {
     validarSenha(dados.senha);
     data.senha = await bcrypt.hash(dados.senha, SALT_ROUNDS);
+  }
+
+  if (dados.senhaResponsavelObrigatoria !== undefined) {
+    data.senhaResponsavelObrigatoria = dados.senhaResponsavelObrigatoria;
   }
 
   try {

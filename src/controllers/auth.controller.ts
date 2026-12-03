@@ -15,6 +15,7 @@ export async function login(req: Request, res: Response): Promise<void> {
     email: usuario.email,
     userId: usuario.id,
     nome: usuario.nome,
+    senhaResponsavelObrigatoria: usuario.senhaResponsavelObrigatoria,
   });
 }
 

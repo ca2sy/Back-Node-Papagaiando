@@ -33,6 +33,7 @@ Lendo: um usuário tem vários perfis; um perfil tem várias categorias; uma cat
 | `email` | texto | Único |
 | `senha` | texto | Guardada com hash (bcrypt), nunca em texto puro |
 | `nome` | texto | |
+| `senhaResponsavelObrigatoria` | booleano | Proteção por senha do responsável (padrão: `true`) |
 | `tokenRecuperacao` | texto, opcional | Token do fluxo "esqueci minha senha" |
 | `expiracaoToken` | data/hora, opcional | Validade do token acima |
 

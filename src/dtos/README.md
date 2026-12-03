@@ -44,7 +44,7 @@ O projeto usa o **Zod 4** (`zod ^4.x`). Atenção a uma diferença importante em
 | Schema | Campos |
 |---|---|
 | `usuarioCreateSchema` | `nome`, `email` (válido), `senha` (mín. 8 caracteres), todos obrigatórios |
-| `usuarioUpdateSchema` | `nome`, `email`, `senha`, todos **opcionais**; só atualiza o que for enviado |
+| `usuarioUpdateSchema` | `nome`, `email`, `senha`, `senhaResponsavelObrigatoria`, todos **opcionais**; só atualiza o que for enviado |
 
 ### `perfil.dto.ts`
 

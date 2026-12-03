@@ -12,6 +12,7 @@ model Usuario {
   email            String    @unique
   senha            String
   nome             String
+  senhaResponsavelObrigatoria Boolean   @default(true) @map("senha_responsavel_obrigatoria")
   tokenRecuperacao String?   @map("token_recuperacao")
   expiracaoToken   DateTime? @map("expiracao_token")
 

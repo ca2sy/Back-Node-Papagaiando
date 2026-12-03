@@ -33,16 +33,16 @@ As funções auxiliares `getUsuarioLogadoId`, `getUuidParam` e `getPerfilIdQuery
 
 | Função | Resposta |
 |---|---|
-| `login` | `200` com `{ token, email, userId, nome }` |
+| `login` | `200` com `{ token, email, userId, nome, senhaResponsavelObrigatoria }` |
 | `verificarSenha` | `200` com `{ valido: true }`, ou `401` com `{ valido: false, message: "Senha incorreta" }` |
 
 ### `usuario.controller.ts`
 
 | Função | Resposta |
 |---|---|
-| `criarUsuario` | `201` com `{ usuario: { id, nome, email }, token }` |
-| `buscarMeuPerfil` | `200` com `{ id, nome, email }` |
-| `atualizarMeuPerfil` | `200` com `{ id, nome, email }` |
+| `criarUsuario` | `201` com `{ usuario: { id, nome, email, senhaResponsavelObrigatoria }, token }` |
+| `buscarMeuPerfil` | `200` com `{ id, nome, email, senhaResponsavelObrigatoria }` |
+| `atualizarMeuPerfil` | `200` com `{ id, nome, email, senhaResponsavelObrigatoria }` |
 | `deletarMinhaConta` | `204` sem corpo |
 | `esqueciSenha` | `200` com `{ message }` (e `token`, só se `EXPOSE_RESET_TOKEN=true`) |
 | `redefinirSenha` | `200` com `{ message: "Senha redefinida com sucesso!" }` |

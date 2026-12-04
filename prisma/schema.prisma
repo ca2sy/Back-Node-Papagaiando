@@ -33,8 +33,21 @@ model Perfil {
   botoes                   Botao[]
   personalizacoesCategoria PersonalizacaoCategoria[]
   personalizacoesBotao     PersonalizacaoBotao[]
+  entradasTutorial         EntradaTutorial[]
+  favoritos                Favorito[]
 
   @@map("tb_perfis")
+}
+
+model EntradaTutorial {
+  perfilId String   @map("perfil_id") @db.Uuid
+  contexto String   @db.VarChar(20)
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamp(3)
+
+  perfil Perfil @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+
+  @@id([perfilId, contexto])
+  @@map("tb_entradas_tutorial")
 }
 
 model Categoria {
@@ -66,8 +79,21 @@ model Botao {
   perfil   Perfil? @relation(fields: [perfilId], references: [id])
 
   personalizacoes PersonalizacaoBotao[]
+  favoritos       Favorito[]
 
   @@map("tb_botoes")
+}
+
+model Favorito {
+  perfilId String   @map("perfil_id") @db.Uuid
+  botaoId  String   @map("botao_id") @db.Uuid
+  criadoEm DateTime @default(now()) @map("criado_em") @db.Timestamp(3)
+
+  perfil Perfil @relation(fields: [perfilId], references: [id], onDelete: Cascade)
+  botao  Botao  @relation(fields: [botaoId], references: [id], onDelete: Cascade)
+
+  @@id([perfilId, botaoId])
+  @@map("tb_favoritos")
 }
 
 model PersonalizacaoCategoria {

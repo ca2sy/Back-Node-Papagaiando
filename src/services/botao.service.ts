@@ -42,7 +42,7 @@ interface PersonalizacaoBotao {
   oculto: boolean;
 }
 
-function mesclar<T extends BotaoBase>(
+export function mesclar<T extends BotaoBase>(
   botao: T,
   personalizacao: PersonalizacaoBotao | undefined,
 ) {
@@ -298,5 +298,8 @@ export async function deletarBotao(
   usuarioId: string,
 ): Promise<void> {
   await validarRemocaoBotao(botaoId, usuarioId);
-  await prisma.botao.delete({ where: { id: botaoId } });
+  await prisma.$transaction([
+    prisma.favorito.deleteMany({ where: { botaoId } }),
+    prisma.botao.delete({ where: { id: botaoId } }),
+  ]);
 }

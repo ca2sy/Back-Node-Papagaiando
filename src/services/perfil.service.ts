@@ -6,6 +6,8 @@ import {
   validarPropriedadePerfil,
 } from "./authorization.service";
 
+export type TutorialContexto = "categorias" | "botoes";
+
 function preenchido(valor: string | undefined): string | undefined {
   return valor !== undefined && valor.trim() !== "" ? valor : undefined;
 }
@@ -21,6 +23,23 @@ export async function criarPerfil(
   if (urlFoto.trim() === "") throw BusinessError.invalidData("urlFoto");
 
   return prisma.perfil.create({ data: { nome, urlFoto, usuarioId } });
+}
+
+export async function registrarEntradaTutorial(
+  perfilId: string,
+  contexto: TutorialContexto,
+  usuarioId: string,
+): Promise<boolean> {
+  await validarPropriedadePerfil(perfilId, usuarioId);
+
+  const inseridas = await prisma.$queryRaw<Array<{ perfilId: string }>>`
+    INSERT INTO "tb_entradas_tutorial" ("perfil_id", "contexto")
+    VALUES (${perfilId}::uuid, ${contexto})
+    ON CONFLICT ("perfil_id", "contexto") DO NOTHING
+    RETURNING "perfil_id" AS "perfilId"
+  `;
+
+  return inseridas.length > 0;
 }
 
 export async function atualizarPerfil(
@@ -67,6 +86,7 @@ export async function deletarPerfil(
   await prisma.$transaction([
     prisma.personalizacaoCategoria.deleteMany({ where: { perfilId } }),
     prisma.personalizacaoBotao.deleteMany({ where: { perfilId } }),
+    prisma.favorito.deleteMany({ where: { perfilId } }),
     prisma.perfil.delete({ where: { id: perfilId } }),
   ]);
 }
